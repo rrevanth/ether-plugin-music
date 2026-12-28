@@ -27,6 +27,7 @@ import { WebDAVSource, type VerifiedSceneFolder } from "./webdav.ts";
 import { KVCache, HOUR_MS, rethrowHostFault } from "./kv.ts";
 import { MusicCatalog, parseNumericId, albumExternalId, recordingOf } from "./catalog.ts";
 import type { QobuzSource } from "./qobuz.ts";
+import { BridgeSource } from "./bridge.ts";
 import type { MBRecordingRelease } from "./musicbrainz.ts";
 import { getCuratedConcertById, type CuratedConcert } from "./concerts.ts";
 import {
@@ -1782,6 +1783,15 @@ export class AlbumResolver {
           const match = this.qobuz?.resolve(item, this.settings.qobuzQuality ?? "best");
           this.resolveTrace.push(`Qobuz resolve took ${this.env.now() - startedAt} ms.`);
           if (match) return withSceneSkip({ sources: [match] });
+        }
+      } else if (source === "bridge") {
+        if (item.level === "track" && !excluded.has("bridge") && this.settings.bridgeUrl &&
+          (!req.source || String(req.source).startsWith("bridge"))) {
+          const startedAt = this.env.now();
+          const left = typeof budgetMs === "number" ? budgetMs - 1500 : 8000;
+          const match = new BridgeSource(this.env, this.settings.bridgeUrl).resolve(item, Math.min(8000, left));
+          this.resolveTrace.push(`music-bridge resolve took ${this.env.now() - startedAt} ms.`);
+          if (match) return withSceneSkip({ sources: [match], ttlSec: 3600 });
         }
       } else if (this.releaseSources.length) {
         const startedAt = this.env.now();

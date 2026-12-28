@@ -1,7 +1,7 @@
 {
   "id": "ether.music",
   "name": "Music",
-  "version": "0.4.13",
+  "version": "0.4.14-jinx.2",
   "description": "Curated music discovery, live catalogue search across artists, albums, tracks and video concerts, playback through Scene-FTP, your Ether indexers and debrid sources, and a Subsonic / OpenSubsonic server for Symfonium, Feishin, Amperfy, Substreamer and other Subsonic apps.",
   "ether": {
     "protocol": 1,
@@ -38,7 +38,8 @@
         "www.qobuz.com",
         "play.qobuz.com",
         "streaming-qobuz-std.akamaized.net",
-        "scene-ftp.com"
+        "scene-ftp.com",
+        "192.168.1.151:8765"
       ],
       "secrets": [
         "qobuzEmail",
@@ -63,13 +64,15 @@
             "enum": [
               "webdav",
               "qobuz",
-              "releases"
+              "releases",
+              "bridge"
             ]
           },
           "default": [
             "webdav",
             "qobuz",
-            "releases"
+            "releases",
+            "bridge"
           ],
           "options": [
             {
@@ -83,6 +86,10 @@
             {
               "value": "releases",
               "label": "$t:playback_source_releases"
+            },
+            {
+              "value": "bridge",
+              "label": "$t:playback_source_bridge"
             }
           ]
         },
@@ -131,9 +138,18 @@
           "default": "flac_preferred",
           "kind": "select",
           "options": [
-            { "value": "flac_preferred", "label": "Prefer FLAC" },
-            { "value": "lossless_only", "label": "Lossless only" },
-            { "value": "high_bitrate", "label": "Prefer high bitrate" }
+            {
+              "value": "flac_preferred",
+              "label": "Prefer FLAC"
+            },
+            {
+              "value": "lossless_only",
+              "label": "Lossless only"
+            },
+            {
+              "value": "high_bitrate",
+              "label": "Prefer high bitrate"
+            }
           ]
         },
         "newznabCategories": {
@@ -281,6 +297,12 @@
           "minimum": 1,
           "maximum": 2,
           "default": 2
+        },
+        "bridgeUrl": {
+          "type": "string",
+          "title": "$t:bridge_url",
+          "description": "$t:bridge_url_help",
+          "default": ""
         }
       }
     },
@@ -290,7 +312,10 @@
           {
             "key": "test-scene-ftp-search",
             "label": "Test Scene-FTP search",
-            "fields": ["sceneFtpSearchQuery", "sceneFtpSearchScope"],
+            "fields": [
+              "sceneFtpSearchQuery",
+              "sceneFtpSearchScope"
+            ],
             "test": "/ether/v1/setup/test-scene-ftp-search",
             "required": false
           }

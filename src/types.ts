@@ -293,7 +293,7 @@ export type VideoQualityPreference = "uhd_preferred" | "1080p_preferred" | "bala
 export type CuratedSize = "compact" | "standard" | "large";
 export type ReleaseType = "album" | "ep" | "single" | "live" | "compilation";
 
-export const DEFAULT_PLAYBACK_SOURCES = ["webdav", "qobuz", "releases"] as const;
+export const DEFAULT_PLAYBACK_SOURCES = ["webdav", "qobuz", "releases", "bridge"] as const;
 export type PlaybackSource = (typeof DEFAULT_PLAYBACK_SOURCES)[number];
 
 export const DEFAULT_RELEASE_SOURCES = ["debrid", "usenet", "plugin"] as const;
@@ -302,6 +302,8 @@ export type ReleaseSource = (typeof DEFAULT_RELEASE_SOURCES)[number];
 export interface PluginSettings {
   releaseSources?: readonly ReleaseSource[];
   playbackSources?: readonly PlaybackSource[];
+  /** music-bridge base URL (JioSaavn + YouTube Music); empty turns the bridge off. */
+  bridgeUrl?: string;
   qobuzQuality?: QobuzQuality;
   qualityPreference: QualityPreference;
   newznabCategories: string;

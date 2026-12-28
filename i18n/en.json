@@ -13,5 +13,8 @@
   "release_sources_help": "Music looks for releases in this order. Remove a source to turn it off.",
   "release_source_debrid": "Torrents from your Debrid service",
   "release_source_usenet": "Usenet",
-  "release_source_plugins": "Other source plugins"
+  "release_source_plugins": "Other source plugins",
+  "playback_source_bridge": "Music bridge",
+  "bridge_url": "Music bridge address",
+  "bridge_url_help": "A LAN service that plays albums from JioSaavn or YouTube Music when no indexer has one. Empty turns it off."
 }

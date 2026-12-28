@@ -1,0 +1,18 @@
+services:
+  music-bridge:
+    build:
+      context: .
+      network: host   # CT106 Docker has no bridge network, builds too
+    image: music-bridge:local
+    container_name: music-bridge
+    restart: unless-stopped
+    # Runs on CT106 next to Ether (host networking, LAN address only). Not on CT104: Ether refuses to stream a
+    # plugin source from a host that is also a configured indexer (CT104 runs SeaDex).
+    network_mode: host
+    command: ["uvicorn", "app:app", "--host", "192.168.1.151", "--port", "8765", "--workers", "2"]
+    environment:
+      BRIDGE_PUBLIC_BASE: "http://192.168.1.151:8765"
+      BRIDGE_ORDER: "saavn,yt"
+    mem_limit: 512m
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"

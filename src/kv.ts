@@ -1,3 +1,4 @@
+import type { PlaybackSource } from "./types.ts";
 import { DEFAULT_PLAYBACK_SOURCES, DEFAULT_RELEASE_SOURCES } from "./types.ts";
 import type {
   HostEnv,
@@ -131,10 +132,18 @@ function readSourceOrder<T extends string>(value: unknown, defaults: readonly T[
   return [...new Set(value.filter((source): source is T => defaults.some((known) => known === source)))];
 }
 
+// A saved source order predates the bridge: add it last whenever a bridge URL is set.
+function withBridge(order: readonly PlaybackSource[], bridgeUrl: string): readonly PlaybackSource[] {
+  if (!bridgeUrl) return order.filter((source) => source !== "bridge");
+  return order.includes("bridge") ? order : [...order, "bridge"];
+}
+
 export function readSettings(env: HostEnv, reqSettings?: Record<string, unknown>): PluginSettings {
   const base = reqSettings && Object.keys(reqSettings).length > 0
     ? reqSettings
     : env.settings.get();
+  // Off unless the owner saves an address (our setup saves DEFAULT_BRIDGE_URL).
+  const bridgeUrl = typeof base?.bridgeUrl === "string" ? base.bridgeUrl.trim() : "";
   const qp = String(base?.qualityPreference || "flac_preferred");
   const qualityPreference: QualityPreference =
     qp === "lossless_only" || qp === "high_bitrate" ? qp : "flac_preferred";
@@ -154,7 +163,8 @@ export function readSettings(env: HostEnv, reqSettings?: Record<string, unknown>
     "2000,2040,2045,3020,5000";
   const enrichMusicBrainz = base?.enrichMusicBrainz !== false;
   return {
-    playbackSources: readSourceOrder(base?.playbackSources, DEFAULT_PLAYBACK_SOURCES),
+    playbackSources: withBridge(readSourceOrder(base?.playbackSources, DEFAULT_PLAYBACK_SOURCES), bridgeUrl),
+    bridgeUrl,
     releaseSources: readSourceOrder(base?.playbackSourcesReleaseOrder, DEFAULT_RELEASE_SOURCES),
     qobuzQuality: base?.qobuzQuality === "cd" || base?.qobuzQuality === "mp3" ? base.qobuzQuality : "best",
     qualityPreference,
